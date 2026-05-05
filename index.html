@@ -1,0 +1,86 @@
+const inputTarea = document.getElementById("nuevaTarea");
+const botonAgregar = document.getElementById("agregarTarea");
+const listaTareas = document.getElementById("listaTareas");
+const botonLimpiar = document.getElementById("limpiarCompletadas");
+
+let tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+
+function guardarTareas() {
+  localStorage.setItem("tareas", JSON.stringify(tareas));
+}
+
+function pintarTareas() {
+  listaTareas.innerHTML = "";
+
+  tareas.forEach((tarea, indice) => {
+    const li = document.createElement("li");
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    const span = document.createElement("span");
+    const botonEliminar = document.createElement("button");
+
+    checkbox.type = "checkbox";
+    checkbox.checked = tarea.completada;
+
+    span.textContent = tarea.texto;
+    if (tarea.completada) {
+      span.classList.add("completed");
+    }
+
+    checkbox.addEventListener("change", () => {
+      tareas[indice].completada = checkbox.checked;
+      guardarTareas();
+      pintarTareas();
+    });
+
+    botonEliminar.textContent = "Eliminar";
+    botonEliminar.classList.add("btn-danger");
+    botonEliminar.addEventListener("click", () => {
+      tareas.splice(indice, 1);
+      guardarTareas();
+      pintarTareas();
+    });
+
+    label.appendChild(checkbox);
+    label.appendChild(span);
+
+    li.appendChild(label);
+    li.appendChild(botonEliminar);
+    listaTareas.appendChild(li);
+  });
+}
+
+function agregarTarea() {
+  const texto = inputTarea.value.trim();
+
+  if (texto === "") {
+    alert("Escribe una tarea antes de agregarla.");
+    return;
+  }
+
+  tareas.push({
+    texto: texto,
+    completada: false
+  });
+
+  guardarTareas();
+  pintarTareas();
+  inputTarea.value = "";
+  inputTarea.focus();
+}
+
+botonAgregar.addEventListener("click", agregarTarea);
+
+inputTarea.addEventListener("keydown", (evento) => {
+  if (evento.key === "Enter") {
+    agregarTarea();
+  }
+});
+
+botonLimpiar.addEventListener("click", () => {
+  tareas = tareas.filter((tarea) => !tarea.completada);
+  guardarTareas();
+  pintarTareas();
+});
+
+pintarTareas();
